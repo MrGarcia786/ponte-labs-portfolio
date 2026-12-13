@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+node_modules/
+dist/
+.netlify/
+.wrangler/
+supabase/.temp/
+supabase/.branches/
+.DS_Store

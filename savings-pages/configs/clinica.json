@@ -1,0 +1,78 @@
+{
+  "id": "clinica",
+  "sector": "Clínica",
+  "address": "voce",
+  "weeksPerMonth": 4.33,
+  "prospect": { "name": "Clínica Exemplo (fictícia)", "owner": "Dra. Marta", "address": "Rua Fictícia, Porto", "software": "software de agenda" },
+  "brand": { "board": "#0B1A2E", "headline": "#F5D896", "accent": "#E8B454", "accentOnLight": "#9C6A1C", "panelDark": "#16283D", "groundDark": "#08121F" },
+  "copy": {
+    "title": "{owner}, quanto lhe custa ficar como está?",
+    "lead": "Ajuste os números com os valores reais da clínica. À direita vê, por mês, o que o sistema recupera e o que custa.",
+    "inLabel": "Volta para a clínica",
+    "outLabel": "Custo do sistema, menos o {software}"
+  },
+  "sliders": [
+    { "group": "Faltas e confirmações" },
+    { "id": "noshow", "label": "Pacientes que faltam por semana", "min": 0, "max": 40, "step": 1, "default": 4, "unit": "" },
+    { "id": "saved", "label": "Faltas evitadas com lembrete e confirmação", "hint": "Lembrete na véspera com confirmar ou remarcar", "min": 0, "max": 80, "step": 5, "default": 35, "unit": "%" },
+    { "id": "confirm", "label": "Horas por semana a ligar para confirmar consultas", "min": 0, "max": 20, "step": 1, "default": 5, "unit": " h" },
+    { "group": "Chamadas não atendidas" },
+    { "id": "calls", "label": "Chamadas por dia útil para marcar", "min": 0, "max": 80, "step": 1, "default": 10, "unit": "" },
+    { "id": "missed", "label": "Que ficam sem resposta", "hint": "Receção ocupada, hora de almoço, fora de horas", "min": 0, "max": 60, "step": 5, "default": 15, "unit": "%" },
+    { "id": "lost", "label": "Desses, quantos marcam noutra clínica", "min": 0, "max": 100, "step": 5, "default": 25, "unit": "%" },
+    { "group": "Pacientes com revisão em atraso" },
+    { "id": "due", "label": "Pacientes com revisão ou check-up em atraso", "min": 0, "max": 1000, "step": 10, "default": 150, "unit": "" },
+    { "id": "recall", "label": "Que marcam por mês com um convite", "hint": "Só pacientes que deram consentimento para contacto", "min": 0, "max": 30, "step": 1, "default": 4, "unit": "%" },
+    { "group": "Valores" },
+    { "id": "ticket", "label": "Valor médio por consulta", "min": 20, "max": 200, "step": 5, "default": 60, "unit": " €" },
+    { "id": "soft", "label": "O que paga hoje pelo {software}, por mês", "min": 0, "max": 200, "step": 5, "default": 40, "unit": " €" }
+  ],
+  "components": [
+    { "label": "Faltas evitadas", "formula": "noshow * W * saved / 100 * ticket" },
+    { "label": "Chamadas que deixam de se perder", "formula": "calls * 22 * missed / 100 * lost / 100 * ticket" },
+    { "label": "Revisões marcadas", "formula": "due * recall / 100 * ticket" }
+  ],
+  "currentCost": "soft",
+  "facts": {
+    "breakEven": { "formula": "cost / ticket / W", "label": "consultas recuperadas por semana pagam o sistema", "decimals": 1 },
+    "hours": { "formula": "confirm * W", "label": "por mês que a receção deixa de passar a confirmar consultas" },
+    "paybackLabel": "meses até pagar a montagem"
+  },
+  "prices": {
+    "setup": 1000,
+    "monthly": 100,
+    "setupNote": "montagem, inclui importação de pacientes e consentimentos existentes",
+    "monthlyNote": "sistema, assistente, alojamento na UE e ajustes; o 1.º mês é grátis",
+    "terms": "Mês a mês, cancela quando quiser. Mensagens proativas pagam a tarifa da Meta."
+  },
+  "comparison": {
+    "title": "O que muda no dia a dia da clínica",
+    "head": ["No dia a dia", "Hoje", "Com o sistema"],
+    "rows": [
+      ["Paciente liga e ninguém atende", "Chamada perdida, o paciente marca noutro lado", "Resposta no WhatsApp com os horários livres de cada médico"],
+      ["Confirmar as consultas de amanhã", "Alguém da receção liga um a um", "Lembrete automático com confirmar ou remarcar"],
+      ["Faltas", "Descobre quando o paciente não aparece", "Vaga libertada a tempo de outro paciente"],
+      ["Revisões em atraso", "Ninguém dá por elas", "Lista mensal e convite, só a quem deu consentimento"],
+      ["Dados dos pacientes", "Espalhados entre agenda, papel e telemóveis", "Num só lugar, guardados na UE, conforme o RGPD"]
+    ]
+  },
+  "steps": {
+    "title": "Como avançamos sem arriscar a agenda",
+    "items": [
+      { "title": "Montagem, 2 a 3 semanas", "text": "Configuro especialidades, médicos, horários e mensagens. A clínica continua a trabalhar como sempre." },
+      { "title": "Piloto em paralelo", "text": "A agenda atual fica ligada. O sistema novo prova-se com pacientes reais, lado a lado." },
+      { "title": "Decide você", "text": "Se gostar, passamos tudo. Se não, para, sem fidelização." }
+    ]
+  },
+  "need": {
+    "title": "Para começar esta semana, preciso de",
+    "items": [
+      "Os horários de cada médico e as especialidades",
+      "Um número de telemóvel novo, só para o assistente",
+      "Os dados da empresa para a verificação na Meta (nome, NIF, morada)",
+      "A lista de pacientes e os consentimentos já recolhidos",
+      "Meia hora consigo para afinar como o assistente fala",
+      "O seu sim, e combinamos a data do piloto"
+    ]
+  }
+}

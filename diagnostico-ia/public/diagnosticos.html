@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Diagnósticos</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .item h3 { margin: 0; font-size: 17px; color: var(--navy); }
+  .item .facts { margin: 4px 0 12px; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--line); color: var(--ink); white-space: nowrap; }
+  .badge.ok { background: #DCEFE3; color: var(--ok); }
+  #login { max-width: 420px; margin: 32px auto; }
+  .empty { text-align: center; padding: 32px 16px; }
+</style>
+</head>
+<body>
+<div class="banner" id="demo" hidden>Modo demonstração — dados fictícios, guardados só neste dispositivo.
+  <button class="small" id="reset">Repor dados demo</button></div>
+<header class="topbar"><span id="brand"></span><span class="pill">Diagnósticos</span><span class="grow"></span>
+  <button class="small" id="logout" hidden>Sair</button></header>
+
+<main>
+  <form class="card" id="login" hidden>
+    <h1>Entrar</h1>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <p class="error" id="loginError"></p>
+    <button class="primary">Entrar</button>
+  </form>
+
+  <section id="list" hidden>
+    <div class="row" style="margin-bottom:12px"><h1 style="flex:1">Diagnósticos</h1>
+      <button class="primary" id="new">+ Novo diagnóstico</button></div>
+    <div id="items"></div>
+  </section>
+</main>
+
+<script type="module">
+import { loadConfig, makeStore, params, esc, fmtH, fmtEur, fmtDate, brandMark } from './app.js';
+import { analyse } from './scoring.js';
+import { SECTORS } from './presets.js';
+
+const $ = (s) => document.querySelector(s);
+const cfg = await loadConfig();
+const store = await makeStore(cfg);
+let rows = [];
+
+$('#brand').innerHTML = brandMark(cfg);
+$('#demo').hidden = !store.demo;
+$('#reset').onclick = () => { store.reset(); load(); };
+
+const formUrl = (d, consultant) => new URL(`diagnostico.html?t=${d.share_token}${consultant ? '&v=1' : ''}`, location.href).href;
+
+async function start() {
+  if (await store.session()) {
+    const next = params.get('next') || '';
+    if (/^[a-z]+\.html(\?[\w=&%.-]*)?$/.test(next)) return location.replace(next); // same-folder pages only
+    $('#login').hidden = true;
+    $('#logout').hidden = store.demo;
+    load();
+  } else {
+    $('#login').hidden = false;
+  }
+}
+
+$('#login').onsubmit = async (e) => {
+  e.preventDefault();
+  $('#loginError').textContent = '';
+  try { await store.signIn($('#email').value, $('#password').value); start(); }
+  catch { $('#loginError').textContent = 'Email ou palavra-passe errados.'; }
+};
+$('#logout').onclick = async () => { await store.signOut(); location.reload(); };
+
+async function load() {
+  rows = await store.list();
+  $('#list').hidden = false;
+  $('#items').innerHTML = rows.map((d, i) => {
+    const a = analyse(d, d.processes, cfg);
+    return `<div class="card item" data-i="${i}">
+      <h3>${esc(d.business_name || 'Sem nome')}</h3>
+      <div class="facts muted">${esc(SECTORS[d.sector] ?? 'Setor por preencher')} · atualizado ${fmtDate(d.updated_at)}
+        ${d.contact_name ? ` · ${esc(d.contact_name)}` : ''}<br>
+        ${a.totals.analysed} processos · ${fmtH(a.totals.hours)}/mês · ${fmtEur(a.totals.cost)}/mês
+        <span class="badge ${d.consent_at ? 'ok' : ''}">${d.consent_at ? `consentimento ${fmtDate(d.consent_at)} (${d.consent_source === 'formulario' ? 'formulário online' : esc(d.consent_source)})` : 'sem consentimento'}</span></div>
+      <div class="row">
+        <a class="btn small" href="${formUrl(d, true)}">Abrir formulário</a>
+        <button class="small" data-act="copy">Copiar link para o cliente</button>
+        <a class="btn small primary" href="relatorio.html?id=${d.id}">Relatório</a>
+        <button class="small" data-act="dup">Duplicar</button>
+        <button class="small" data-act="export">Exportar dados</button>
+        <button class="small danger" data-act="del">Apagar</button>
+      </div></div>`;
+  }).join('') || '<div class="card empty muted">Ainda não há diagnósticos. Crie o primeiro.</div>';
+}
+
+$('#new').onclick = async () => location.assign(formUrl(await store.create(), true));
+
+$('#items').onclick = async (e) => {
+  const act = e.target.dataset.act;
+  if (!act) return;
+  const d = rows[+e.target.closest('.item').dataset.i];
+  const name = d.business_name || 'Sem nome';
+  if (act === 'copy') {
+    const url = formUrl(d, false);
+    try { await navigator.clipboard.writeText(url); e.target.textContent = 'Link copiado ✓'; }
+    catch { prompt('Copie o link:', url); }
+  }
+  if (act === 'dup') { await store.duplicate(d.id); load(); }
+  if (act === 'export') { // RGPD access request: everything stored about this diagnostic and its contact person
+    const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+    const a = Object.assign(document.createElement('a'), {
+      href: URL.createObjectURL(blob),
+      download: `diagnostico-${name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-')}-${d.updated_at.slice(0, 10)}.json`,
+    });
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  if (act === 'del') {
+    if (!confirm(`Apagar definitivamente «${name}» e todos os seus processos?\nIsto não pode ser desfeito.`)) return;
+    await store.remove(d.id);
+    localStorage.removeItem(`diag-draft-${d.share_token}`);
+    load();
+  }
+};
+
+start();
+</script>
+</body>
+</html>

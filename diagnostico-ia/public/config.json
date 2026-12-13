@@ -1,0 +1,61 @@
+{
+  "demo": true,
+  "supabase": {
+    "url": "",
+    "anonKey": ""
+  },
+  "brand": {
+    "name": "Ponte Labs",
+    "tagline": "Automação com IA para pequenos negócios",
+    "logoUrl": "",
+    "colors": {
+      "navy": "#0B1A2E",
+      "river": "#16283D",
+      "gold": "#E8B454",
+      "goldLight": "#F5D896",
+      "orange": "#C97A4E",
+      "ink": "#2A1F1A"
+    },
+    "contact": {
+      "name": "Luca — Ponte Labs",
+      "phone": "+351 900 000 000",
+      "email": "luca@pontelabs.example",
+      "site": "pontelabs.example",
+      "city": "Porto"
+    }
+  },
+  "diagnosticFee": 100,
+  "defaultHourlyCost": 12,
+  "pricesNote": "Valores sem IVA.",
+  "quoteValidityDays": 30,
+  "products": {
+    "whatsapp": {
+      "name": "Agente WhatsApp",
+      "setup": 500,
+      "monthly": 50,
+      "savingsRate": 0.6,
+      "builds": "Um agente no WhatsApp que responde, marca, confirma e lembra 24 h por dia, e só lhe passa o que precisa mesmo de si."
+    },
+    "crm": {
+      "name": "Base de Dados + CRM",
+      "setup": 500,
+      "monthly": 50,
+      "savingsRate": 0.5,
+      "builds": "Uma base de dados única de clientes, stock e histórico, sem Excels duplicados, com alertas automáticos."
+    },
+    "admin": {
+      "name": "Automação Administrativa",
+      "setup": 500,
+      "monthly": 50,
+      "savingsRate": 0.7,
+      "builds": "Faturas, documentos e lançamentos recolhidos, lidos e arrumados automaticamente, com revisão humana no fim."
+    },
+    "equipa": {
+      "name": "Equipa Pronta",
+      "setup": 500,
+      "monthly": 50,
+      "savingsRate": 0.3,
+      "builds": "Formação prática da equipa nas novas ferramentas, mais gestor de passwords e regras básicas de segurança."
+    }
+  }
+}

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Diagnóstico IA</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { padding-bottom: 80px; }
+  .consultant { display: none; }
+  body.is-consultant .consultant { display: block; }
+  .proc { border-left: 4px solid var(--gold); }
+  .proc header { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
+  .proc .n { font-weight: 800; color: var(--navy); }
+  .proc .est { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .pain { flex-wrap: nowrap; }
+  .pain .chip { flex: 1; justify-content: center; padding: 8px 0; }
+  details { margin: 0 0 16px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--navy); padding: 8px 0; }
+  #presetList { margin: 8px 0 12px; display: grid; gap: 6px; }
+  .actions { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line);
+    padding: 10px 16px; display: flex; gap: 12px; align-items: center; }
+  .actions span { flex: 1; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="banner" id="demo" hidden>Modo demonstração — dados fictícios, guardados só neste dispositivo.</div>
+<header class="topbar"><span id="brand"></span><span class="grow"></span><span class="pill" id="status">A carregar…</span></header>
+
+<main>
+  <div id="fatal" class="card error" hidden></div>
+
+  <form id="f" hidden autocomplete="off" novalidate>
+    <h1>Diagnóstico IA</h1>
+    <p class="muted">Leva cerca de 10 minutos. Não precisa de números exatos: uma estimativa honesta chega.
+      As respostas ficam guardadas neste dispositivo enquanto escreve e são enviadas quando houver ligação.</p>
+
+    <section class="card">
+      <h2>1. O seu negócio</h2>
+      <div class="grid two">
+        <div class="field"><label for="business_name">Nome do negócio</label><input id="business_name" name="business_name"></div>
+        <div class="field"><label for="sector">Setor</label><select id="sector" name="sector"></select></div>
+        <div class="field"><label for="employees">N.º de funcionários</label>
+          <input id="employees" name="employees" type="number" min="0" inputmode="numeric"></div>
+        <div class="field"><label for="opening_hours">Horário</label>
+          <input id="opening_hours" name="opening_hours" placeholder="Ex.: Seg–Sex, 9h–19h"></div>
+      </div>
+      <div class="field"><label>Software que usa mesmo no dia a dia</label><div class="chips" id="software"></div></div>
+      <div class="field"><label for="software_other">Outro software</label><input id="software_other" name="software_other"></div>
+      <div class="field consultant"><label for="hourly_cost">Custo médio por hora de trabalho (€)</label>
+        <input id="hourly_cost" name="hourly_cost" type="number" min="0" step="0.5" inputmode="decimal"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Contacto</h2>
+      <div class="grid two">
+        <div class="field"><label for="contact_name">Nome do responsável</label><input id="contact_name" name="contact_name" autocomplete="name"></div>
+        <div class="field"><label for="contact_phone">Telemóvel</label><input id="contact_phone" name="contact_phone" type="tel" autocomplete="tel"></div>
+      </div>
+      <div class="field"><label for="contact_email">Email</label><input id="contact_email" name="contact_email" type="email" autocomplete="email"></div>
+      <label class="check"><input type="checkbox" id="consent" name="consent">
+        <span id="consentText"></span></label>
+    </section>
+
+    <section class="card">
+      <h2>3. Processos</h2>
+      <p class="muted">Tarefas que se repetem todas as semanas. Para cada uma: quem faz, quantas vezes e quanto tempo demora.</p>
+      <details id="presets">
+        <summary>Começar com uma lista para o meu setor</summary>
+        <div id="presetList"></div>
+        <button type="button" id="addPresets">Adicionar selecionados</button>
+      </details>
+      <div id="procs"></div>
+      <button type="button" id="addProc">+ Adicionar processo</button>
+    </section>
+
+    <section class="card">
+      <h2>4. Notas</h2>
+      <div class="field"><label for="notes">Mais alguma coisa que devamos saber?</label><textarea id="notes" name="notes"></textarea></div>
+    </section>
+  </form>
+</main>
+
+<div class="actions" id="actions" hidden><span id="summary"></span><button type="button" class="primary" id="saveBtn">Guardar</button></div>
+
+<script type="module">
+import { loadConfig, makeStore, params, esc, brandMark } from './app.js';
+import { hoursPerMonth } from './scoring.js';
+import { SECTORS, SOFTWARE, CHANNELS, ERRORS, PRESETS } from './presets.js';
+
+const $ = (s) => document.querySelector(s);
+const form = $('#f');
+const cfg = await loadConfig();
+const token = params.get('t');
+const consultant = params.get('v') === '1'; // admin "Abrir" link: consultant on the tablet
+const DRAFT = `diag-draft-${token}`;
+const nf1 = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 1 });
+
+let state, store = null, dirty = false, version = 0, syncing = false, timer;
+
+$('#brand').innerHTML = brandMark(cfg);
+$('#demo').hidden = !cfg.demo;
+document.body.classList.toggle('is-consultant', consultant);
+$('#consentText').textContent = `Aceito que a ${cfg.brand.name} me contacte por telefone, WhatsApp ou email sobre este diagnóstico e a proposta que dele resulta. Posso retirar este consentimento a qualquer momento.`;
+
+const status = (text, kind = '') => { const s = $('#status'); s.textContent = text; s.className = `pill ${kind}`; };
+const fatal = (msg) => { $('#fatal').textContent = msg; $('#fatal').hidden = false; status('—'); };
+const getStore = async () => (store ??= await makeStore(cfg)); // retried later if the CDN is unreachable offline
+const blankProcess = (extra = {}) => ({ name: '', who: '', times_per_week: '', minutes_each: '', channel: '',
+  pain: '', error_freq: '', note: '', product: '', ...extra });
+const FIELDS = ['business_name', 'sector', 'employees', 'opening_hours', 'software_other', 'contact_name',
+  'contact_phone', 'contact_email', 'hourly_cost', 'notes'];
+
+const fromServer = (d) => ({
+  ...Object.fromEntries(FIELDS.map((k) => [k, d[k] ?? ''])),
+  hourly_cost: d.hourly_cost ?? cfg.defaultHourlyCost,
+  software: d.software ?? [],
+  consent: !!d.consent_at,
+  processes: (d.processes ?? []).map((p) => blankProcess(Object.fromEntries(
+    Object.entries(p).filter(([k]) => k in blankProcess()).map(([k, v]) => [k, v ?? ''])))),
+});
+
+// ── load: unsynced local edits win over the server copy ──
+async function init() {
+  if (!token) {
+    fatal(`Este link não é válido. Peça um novo link a ${cfg.brand.name}.`);
+  } else {
+    const draft = JSON.parse(localStorage.getItem(DRAFT) || 'null');
+    let server, reached = false;
+    try { server = await (await getStore()).getByToken(token); reached = true; } catch (e) { console.warn(e); }
+    if (reached && !server) {
+      fatal('Este diagnóstico não existe ou foi apagado.');
+    } else {
+      // ponytail: opening the link for the first time while offline starts a blank form; its first sync overwrites the server copy.
+      state = draft?.dirty || !server ? draft?.data ?? fromServer({}) : fromServer(server);
+      dirty = !!draft?.dirty;
+      renderAll();
+      if (dirty) sync(); else status(reached ? 'Sincronizado' : 'Sem ligação — guardado neste dispositivo', reached ? 'ok' : 'warn');
+    }
+  }
+}
+
+// ── render ──
+function renderAll() {
+  $('#sector').innerHTML = '<option value="">— escolha —</option>' +
+    Object.entries(SECTORS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  const sw = [...SOFTWARE, ...state.software.filter((s) => !SOFTWARE.includes(s))];
+  $('#software').innerHTML = sw.map((s) =>
+    `<label class="chip"><input type="checkbox" name="software" value="${esc(s)}" ${state.software.includes(s) ? 'checked' : ''}>${esc(s)}</label>`).join('');
+  for (const k of FIELDS) form.elements[k].value = state[k] ?? '';
+  form.elements.consent.checked = !!state.consent;
+  renderPresets();
+  renderProcs();
+  form.hidden = false;
+  $('#actions').hidden = false;
+}
+
+function renderPresets() {
+  const list = PRESETS[state.sector];
+  const have = new Set(state.processes.map((p) => p.name.trim().toLowerCase()));
+  $('#presetList').innerHTML = list
+    ? list.map((p, i) => `<label class="check"><input type="checkbox" value="${i}" ${have.has(p.name.toLowerCase()) ? 'disabled' : ''}>
+        <span>${esc(p.name)} <span class="muted">· ${CHANNELS[p.channel]}</span></span></label>`).join('')
+    : '<p class="muted">Escolha primeiro o setor (secção 1).</p>';
+  $('#addPresets').hidden = !list;
+}
+
+const opts = (map, value, empty = '—') => `<option value="">${empty}</option>` +
+  Object.entries(map).map(([k, v]) => `<option value="${k}" ${String(value) === String(k) ? 'selected' : ''}>${esc(v)}</option>`).join('');
+const est = (p) => { const h = hoursPerMonth(p); return h === null ? 'horas a confirmar' : `≈ ${nf1.format(h)} h/mês`; };
+
+function renderProcs() {
+  const products = Object.fromEntries(Object.entries(cfg.products).map(([k, v]) => [k, v.name]));
+  $('#procs').innerHTML = state.processes.map((p, i) => {
+    const id = (k) => `p${i}-${k}`;
+    return `<div class="card proc" data-i="${i}">
+      <header><span class="n">${i + 1}.</span><span class="est">${est(p)}</span>
+        <button type="button" class="small danger" data-remove>Remover</button></header>
+      <div class="field"><label for="${id('name')}">Nome do processo</label><input id="${id('name')}" data-k="name" value="${esc(p.name)}"></div>
+      <div class="grid two">
+        <div class="field"><label for="${id('who')}">Quem faz</label><input id="${id('who')}" data-k="who" value="${esc(p.who)}"></div>
+        <div class="field"><label for="${id('channel')}">Canal</label><select id="${id('channel')}" data-k="channel">${opts(CHANNELS, p.channel)}</select></div>
+      </div>
+      <div class="grid halves">
+        <div class="field"><label for="${id('t')}">Vezes por semana</label>
+          <input id="${id('t')}" data-k="times_per_week" type="number" min="0" step="any" inputmode="decimal" value="${esc(p.times_per_week)}"></div>
+        <div class="field"><label for="${id('m')}">Minutos de cada vez</label>
+          <input id="${id('m')}" data-k="minutes_each" type="number" min="0" step="any" inputmode="decimal" value="${esc(p.minutes_each)}"></div>
+      </div>
+      <div class="field"><label>Quanto incomoda? <span class="muted">(1 = pouco · 5 = muito)</span></label>
+        <div class="chips pain">${[1, 2, 3, 4, 5].map((n) =>
+          `<label class="chip"><input type="radio" name="pain-${i}" data-k="pain" value="${n}" ${String(p.pain) === String(n) ? 'checked' : ''}>${n}</label>`).join('')}</div></div>
+      <div class="field"><label for="${id('err')}">Erros ou esquecimentos</label>
+        <select id="${id('err')}" data-k="error_freq">${opts(Object.assign({}, ERRORS), p.error_freq)}</select></div>
+      <div class="field"><label for="${id('note')}">Nas suas palavras: o que corre mal?</label>
+        <textarea id="${id('note')}" data-k="note">${esc(p.note)}</textarea></div>
+      <div class="field consultant"><label for="${id('prod')}">Produto ${esc(cfg.brand.name)}</label>
+        <select id="${id('prod')}" data-k="product">${opts(products, p.product, 'Automático')}</select></div>
+    </div>`;
+  }).join('');
+  updateSummary();
+}
+
+function updateSummary() {
+  const hs = state.processes.map(hoursPerMonth).filter((h) => h !== null);
+  const total = hs.reduce((a, b) => a + b, 0);
+  $('#summary').textContent = `${state.processes.length} processos · ≈ ${nf1.format(total)} h/mês`;
+}
+
+// ── edits ──
+function onEdit(e) {
+  const el = e.target, card = el.closest('.proc');
+  if (el.closest('#presetList')) return;
+  if (card) {
+    const p = state.processes[+card.dataset.i];
+    p[el.dataset.k] = el.value;
+    card.querySelector('.est').textContent = est(p);
+    updateSummary();
+  } else if (el.name === 'software') {
+    state.software = [...form.querySelectorAll('[name=software]:checked')].map((x) => x.value);
+  } else if (el.name === 'consent') {
+    state.consent = el.checked;
+  } else if (el.name) {
+    state[el.name] = el.value;
+    if (el.name === 'sector') renderPresets();
+  }
+  touched();
+}
+form.addEventListener('input', onEdit); // fires for text, number, select, checkbox and radio alike
+
+$('#procs').addEventListener('click', (e) => {
+  if (!e.target.matches('[data-remove]')) return;
+  const i = +e.target.closest('.proc').dataset.i, p = state.processes[i];
+  if (p.name && !confirm(`Remover "${p.name}"?`)) return;
+  state.processes.splice(i, 1);
+  renderProcs(); renderPresets(); touched();
+});
+$('#addProc').onclick = () => {
+  state.processes.push(blankProcess());
+  renderProcs(); touched();
+  $(`#p${state.processes.length - 1}-name`).focus();
+};
+$('#addPresets').onclick = () => {
+  const picked = [...$('#presetList').querySelectorAll('input:checked:not(:disabled)')].map((x) => PRESETS[state.sector][+x.value]);
+  if (!picked.length) return;
+  state.processes.push(...picked.map((p) => blankProcess(p)));
+  renderProcs(); renderPresets(); touched();
+  $('#presets').open = false;
+};
+$('#saveBtn').onclick = () => { clearTimeout(timer); dirty = true; sync(true); };
+
+// ── offline draft + sync (last write wins) ──
+function saveDraft() { localStorage.setItem(DRAFT, JSON.stringify({ data: state, dirty })); }
+function touched() {
+  version++; dirty = true; saveDraft();
+  status('Guardado neste dispositivo');
+  clearTimeout(timer); timer = setTimeout(sync, 1500);
+}
+async function sync(manual = false) {
+  if (syncing || !dirty || !state) return;
+  if (!navigator.onLine) return status('Sem ligação — guardado neste dispositivo', 'warn');
+  syncing = true;
+  const v = version;
+  status('A enviar…');
+  try {
+    await (await getStore()).saveByToken(token, { ...state, consent_source: consultant ? 'visita' : 'formulario' });
+    if (v === version) { dirty = false; saveDraft(); }
+    status(`Enviado às ${new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`, 'ok');
+  } catch (e) {
+    console.error(e);
+    status(manual ? 'Erro ao enviar — fica guardado neste dispositivo' : 'Guardado neste dispositivo — tentamos de novo', 'warn');
+  } finally {
+    syncing = false;
+    if (dirty && v !== version) timer = setTimeout(sync, 500);
+  }
+}
+addEventListener('online', () => sync());
+addEventListener('offline', () => status('Sem ligação — guardado neste dispositivo', 'warn'));
+setInterval(sync, 30000);
+init();
+</script>
+</body>
+</html>

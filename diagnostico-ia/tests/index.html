@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Diagnóstico IA — tests</title>
+<style>body{font:14px system-ui;margin:24px}.ok{color:#2a7a2a}.fail{color:#b3261e}pre{margin:0 0 0 2em;white-space:pre-wrap}</style>
+<h1>scoring tests</h1>
+<div id="out"></div>
+<script type="module">
+  // Serve the project root (not public/) so ../public/ resolves: py -m http.server 8080 → /tests/
+  const { results } = await import('./scoring.test.mjs');
+  const failed = results.filter((r) => !r.ok).length;
+  document.getElementById('out').innerHTML =
+    results.map((r) => `<div class="${r.ok ? 'ok' : 'fail'}">${r.ok ? '✓' : '✗'} ${r.name}${r.ok ? '' : `<pre>${r.error}</pre>`}</div>`).join('') +
+    `<p id="summary"><b>${results.length - failed}/${results.length} passed</b></p>`;
+</script>

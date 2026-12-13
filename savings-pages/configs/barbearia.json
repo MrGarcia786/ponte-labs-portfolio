@@ -1,0 +1,80 @@
+{
+  "id": "barbearia",
+  "sector": "Barbearia",
+  "address": "tu",
+  "weeksPerMonth": 4.33,
+  "prospect": { "name": "Barbearia Exemplo (fictícia)", "owner": "Rui", "address": "Rua Fictícia, Porto", "software": "AppBarber" },
+  "brand": { "board": "#13291f", "headline": "#f6e7bd", "accent": "#e0b558", "accentOnLight": "#b8892c", "panelDark": "#15241e", "groundDark": "#0c1713" },
+  "copy": {
+    "title": "{owner}, quanto te custa ficar como estás?",
+    "lead": "Mexe nos números com os valores reais da barbearia. À direita vês, por mês, o que o sistema te traz de volta e o que custa.",
+    "inLabel": "Volta para a caixa",
+    "outLabel": "Custo do sistema, menos o {software}",
+    "note": "Os valores iniciais são estimativas de exemplo. Com os teus números, a conta é tua."
+  },
+  "sliders": [
+    { "group": "Mensagens a pedir marcação" },
+    { "id": "msgs", "label": "Pedidos de marcação por dia (WhatsApp e Instagram)", "min": 0, "max": 30, "step": 1, "default": 6, "unit": "" },
+    { "id": "late", "label": "Respondidos tarde ou nunca", "hint": "Quando estás a cortar, fora de horas, ao domingo", "min": 0, "max": 60, "step": 5, "default": 15, "unit": "%" },
+    { "id": "lost", "label": "Desses, quantos marcam noutro lado", "min": 0, "max": 100, "step": 5, "default": 40, "unit": "%" },
+    { "id": "hours", "label": "Horas por semana a responder mensagens", "min": 0, "max": 15, "step": 1, "default": 4, "unit": " h" },
+    { "group": "Faltas" },
+    { "id": "noshow", "label": "Faltas por semana", "min": 0, "max": 15, "step": 1, "default": 2, "unit": "" },
+    { "id": "saved", "label": "Faltas evitadas com lembrete na véspera", "min": 0, "max": 80, "step": 5, "default": 40, "unit": "%" },
+    { "group": "Clientes que deixaram de vir" },
+    { "id": "gone", "label": "Clientes sem voltar há mais de 2 meses", "min": 0, "max": 300, "step": 5, "default": 40, "unit": "" },
+    { "id": "back", "label": "Que voltam por mês com uma mensagem", "min": 0, "max": 30, "step": 1, "default": 10, "unit": "%" },
+    { "group": "Valores" },
+    { "id": "ticket", "label": "Preço médio por serviço", "min": 7, "max": 35, "step": 1, "default": 18, "unit": " €" },
+    { "id": "app", "label": "O que pagas hoje ao {software}, por mês", "min": 0, "max": 60, "step": 1, "default": 25, "unit": " €" }
+  ],
+  "components": [
+    { "label": "Marcações que deixam de fugir", "formula": "msgs * 30 * late / 100 * lost / 100 * ticket" },
+    { "label": "Faltas evitadas", "formula": "noshow * W * saved / 100 * ticket" },
+    { "label": "Clientes que voltam", "formula": "gone * back / 100 * ticket" }
+  ],
+  "currentCost": "app",
+  "facts": {
+    "breakEven": { "formula": "cost / ticket / W", "label": "clientes recuperados por semana pagam o sistema", "decimals": 1 },
+    "hours": { "formula": "hours * W", "label": "por mês que deixas de passar a responder mensagens" },
+    "paybackLabel": "meses até pagar a montagem"
+  },
+  "prices": {
+    "setup": 1000,
+    "monthly": 100,
+    "setupNote": "montagem, inclui migração do que der para exportar",
+    "monthlyNote": "sistema, agente, alojamento e ajustes; o 1.º mês é grátis",
+    "terms": "Mês a mês, cancelas quando quiseres. Mensagens proativas pagam a tarifa da Meta."
+  },
+  "comparison": {
+    "title": "O que muda em relação ao {software}",
+    "head": ["No dia a dia", "Hoje, com o {software}", "Com o teu sistema"],
+    "rows": [
+      ["Cliente quer marcar", "Instala uma app ou abre um link genérico", "Marca na conversa de WhatsApp, a qualquer hora"],
+      ["Mensagens quando estás a cortar", "Ficam à espera de ti", "Respondidas logo, com os horários livres de cada barbeiro"],
+      ["Faltas", "Descobres quando a cadeira fica vazia", "Lembrete automático na véspera, com opção de remarcar"],
+      ["Clientes que deixaram de vir", "Ninguém dá por eles", "Lista dos sumidos e mensagem de regresso com um toque, a quem deu consentimento"],
+      ["Contas e comissões", "À mão ou noutra folha", "Faturação do dia e comissões calculadas sozinhas"],
+      ["Marca e dados", "Marca {software}, dados lá dentro", "Tudo com o nome {name}, em português de Portugal, dados teus"]
+    ]
+  },
+  "steps": {
+    "title": "Como avançamos sem arriscar a agenda",
+    "items": [
+      { "title": "Montagem, 2 a 3 semanas", "text": "Configuro serviços, preços, horários e cada barbeiro. Tu continuas a trabalhar como sempre." },
+      { "title": "Piloto em paralelo", "text": "O {software} fica ligado. O sistema novo prova-se com clientes reais, lado a lado." },
+      { "title": "Decides tu", "text": "Se gostares, passamos tudo e desligas o {software}. Se não, paras, sem fidelização." }
+    ]
+  },
+  "need": {
+    "title": "Para começar esta semana, preciso de",
+    "items": [
+      "Os teus horários reais e as folgas de cada barbeiro",
+      "Um número de telemóvel novo, só para o assistente",
+      "Os dados da empresa para a verificação na Meta (nome, NIF, morada)",
+      "A lista de clientes, se o {software} deixar exportar",
+      "Meia hora contigo para afinar como o assistente fala",
+      "O teu sim, e combinamos a data do piloto"
+    ]
+  }
+}

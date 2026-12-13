@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ponte Labs · as contas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Brand vars are set from config.brand at runtime (Ponte Labs defaults below). */
+:root{color-scheme:light dark;--board:#0B1A2E;--headline:#F5D896;--accent:#E8B454;--accent-l:#9C6A1C;--panel-d:#16283D;--ground-d:#08121F;
+--bg:light-dark(#f4f1e8,var(--ground-d));--panel:light-dark(#ffffff,var(--panel-d));--ink:light-dark(#1d1a16,#ece7d8);--mute:light-dark(#5e6159,#aab0aa);
+--line:light-dark(#dcd6c4,color-mix(in srgb,var(--panel-d) 75%,#fff));--gold:light-dark(var(--accent-l),var(--accent));
+--goldsoft:light-dark(color-mix(in srgb,var(--accent) 24%,#fff),color-mix(in srgb,var(--accent) 18%,var(--panel-d)));
+--red:light-dark(#b2402f,#e07a63);--green:light-dark(#2f7a4f,#6cc08e)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--board);color:#f2ead6}
+.brand{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:#cfc4a6}
+.brand img{height:32px;width:auto}
+h1,h2{font-family:"Big Shoulders Display",Impact,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,58px);color:var(--headline);margin-top:18px}
+.lead{max-width:62ch;color:#d9d0b8;margin:12px 0 0;font-size:17px}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;margin-top:-28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.inputs label{display:block;font-weight:600;font-size:15px}
+.row{padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.rowtop{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.val{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;color:var(--gold)}
+.hint{font-size:13px;color:var(--mute);margin-top:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--gold);cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.grp{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 0}
+.grp:first-child{margin-top:0}
+.result{position:sticky;top:12px;align-self:start}
+.big{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(52px,9vw,88px);line-height:1;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big.neg{color:var(--red)}
+.sub{color:var(--mute);font-size:15px;margin-top:4px}
+.bars{margin:22px 0 6px;display:grid;gap:14px}
+.bar .lab{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600}
+.track{height:28px;background:var(--goldsoft);border-radius:6px;overflow:hidden;margin-top:6px}
+.fill{height:100%;border-radius:6px;transition:width .45s ease}
+.fill.in{background:var(--green)}.fill.out{background:var(--red)}
+.parts{display:grid;gap:4px;font-size:14px;color:var(--mute);margin:8px 0 0;padding:0;list-style:none}
+.parts li{display:flex;justify-content:space-between;gap:10px}
+.parts b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin-top:20px}
+.fact{background:var(--goldsoft);border-radius:10px;padding:12px 14px}
+.fact strong{display:block;font-family:"Big Shoulders Display",Impact,sans-serif;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
+.fact span{font-size:14px;color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.reset{margin-top:14px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.reset:focus-visible{outline:2px solid var(--gold)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.y{color:var(--green);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px}
+.step{border-top:4px solid var(--gold);padding-top:12px}
+.step b{display:block;font-size:18px}
+.price{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:baseline;margin-top:22px;padding:18px 20px;border-radius:12px;background:var(--board);color:#f2ead6}
+.price .n{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:40px;color:var(--headline);white-space:nowrap}
+.price small{display:block;color:#cfc4a6;font-size:14px}
+.need{columns:2 18em;gap:28px;padding-left:20px;margin:0}
+.need li{margin-bottom:8px;break-inside:avoid}
+footer{background:var(--board);color:#cfc4a6;font-size:14px}
+footer b{color:var(--headline)}
+.err{padding:40px 20px;font-size:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr);margin-top:-20px}.result{order:-1;top:0;z-index:2}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.result .facts,.result .parts,.result .note{display:none}.result .bars{margin-top:12px}.big{font-size:52px}th,td{padding:8px 6px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<!-- make.js replaces the next two tags with inline content for a standalone file -->
+<script src="engine.js"></script>
+<script id="cfg" type="application/json"></script>
+<script>
+(async () => {
+const E = window.SavingsEngine;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => Math.round(n).toLocaleString('pt-PT') + ' €';           // same as the reference page
+const eurPrice = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; // 1.490 €
+
+let cfg;
+try {
+  const inline = $('cfg').textContent.trim();
+  if (inline) cfg = JSON.parse(inline);
+  else {
+    const name = new URLSearchParams(location.search).get('cfg') || 'barbearia.json';
+    if (!/^[a-z0-9-]+\.json$/.test(name)) throw new Error('cfg inválido');
+    const r = await fetch('configs/' + name);
+    if (!r.ok) throw new Error('não encontrei configs/' + name);
+    cfg = await r.json();
+  }
+} catch (e) {
+  $('app').innerHTML = `<p class="err">Não consegui carregar a configuração: ${esc(e.message)}</p>`;
+  return;
+}
+
+const P = cfg.prospect || {};
+const vars = { name: P.name, owner: P.owner || P.name, address: P.address || '', software: P.software || 'software atual' };
+const fill = s => esc(s).replace(/\{(name|owner|address|software)\}/g, (_, k) => esc(vars[k]));
+const tu = cfg.address !== 'voce';
+const C = Object.assign({
+  netLabel: 'Saldo por mês, depois de pagar o sistema',
+  note: tu ? 'Os valores iniciais são estimativas de exemplo. Com os teus números, a conta é tua.'
+           : 'Os valores iniciais são estimativas de exemplo. Com os seus números, a conta é sua.',
+  reset: 'Repor valores de exemplo',
+}, cfg.copy);
+
+const B = cfg.brand || {};
+const root = document.documentElement.style;
+[['board','--board'],['headline','--headline'],['accent','--accent'],['accentOnLight','--accent-l'],['panelDark','--panel-d'],['groundDark','--ground-d']]
+  .forEach(([k, v]) => { if (B[k]) root.setProperty(v, B[k]); });
+document.title = `${P.name}, as contas`;
+
+const S = cfg.sliders, F = cfg.facts;
+$('app').innerHTML = `
+<header class="band top"><div class="wrap">
+  <div class="brand"><span>${B.logo ? `<img src="${esc(B.logo)}" alt="">` : ''}${esc(P.name)}${P.address ? ' · ' + esc(P.address) : ''}</span><span>Preparado pela Ponte Labs</span></div>
+  <h1>${fill(C.title)}</h1>
+  <p class="lead">${fill(C.lead)}</p>
+</div></header>
+<main>
+<section class="band" style="padding-top:0"><div class="wrap grid">
+  <div class="card inputs">${S.map(f => f.group ? `<p class="grp">${fill(f.group)}</p>` :
+    `<div class="row"><div class="rowtop"><label for="${f.id}">${fill(f.label)}</label><span class="val" id="${f.id}V"></span></div>${f.hint ? `<div class="hint">${fill(f.hint)}</div>` : ''}<input type="range" id="${f.id}" min="${f.min}" max="${f.max}" step="${f.step}"></div>`).join('')}</div>
+  <aside class="card result" aria-live="polite">
+    <div class="sub">${fill(C.netLabel)}</div>
+    <div class="big" id="net">0 €</div>
+    <div class="bars">
+      <div class="bar"><div class="lab"><span>${fill(C.inLabel)}</span><span class="val" id="inV">0 €</span></div><div class="track"><div class="fill in" id="inB"></div></div></div>
+      <div class="bar"><div class="lab"><span>${fill(C.outLabel)}</span><span class="val" id="outV">0 €</span></div><div class="track"><div class="fill out" id="outB"></div></div></div>
+    </div>
+    <ul class="parts" id="parts"></ul>
+    <div class="facts">
+      <div class="fact"><strong id="be">0</strong><span>${fill(F.breakEven.label)}</span></div>
+      <div class="fact"><strong id="pay">–</strong><span>${fill(F.paybackLabel || 'meses até pagar a montagem')}</span></div>
+      <div class="fact"><strong id="hrs">0 h</strong><span>${fill(F.hours.label)}</span></div>
+    </div>
+    <p class="note">${fill(C.note)} Estimativa, não é uma garantia de resultados.</p>
+    <button class="reset" id="reset" type="button">${fill(C.reset)}</button>
+  </aside>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>${fill(cfg.comparison.title)}</h2>
+  <div class="scroll"><table>
+    <thead><tr>${cfg.comparison.head.map(h => `<th>${fill(h)}</th>`).join('')}</tr></thead>
+    <tbody>${cfg.comparison.rows.map(r => `<tr><td>${fill(r[0])}</td><td>${fill(r[1])}</td><td class="y">${fill(r[2])}</td></tr>`).join('')}</tbody>
+  </table></div>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>${fill(cfg.steps.title)}</h2>
+  <div class="steps">${cfg.steps.items.map((s, i) => `<div class="step"><b>${i + 1}. ${fill(s.title)}</b>${fill(s.text)}</div>`).join('')}</div>
+  <div class="price">
+    <div><span class="n">${eurPrice(cfg.prices.setup)}</span><small>${fill(cfg.prices.setupNote)}</small></div>
+    <div><span class="n">${eurPrice(cfg.prices.monthly)}/mês</span><small>${fill(cfg.prices.monthlyNote)}</small></div>
+    <div><small>${fill(cfg.prices.terms)} Valores indicativos, confirmados por escrito na proposta.</small></div>
+  </div>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>${fill(cfg.need.title)}</h2>
+  <ul class="need">${cfg.need.items.map(n => `<li>${fill(n)}</li>`).join('')}</ul>
+</div></section>
+</main>
+<footer class="band"><div class="wrap"><b>Ponte Labs</b> · Luca de Freitas Garcia · Porto. Sistemas à medida para negócios do Porto: agenda, WhatsApp, contas e clientes num só lugar. Dados guardados na União Europeia, com consentimento dos clientes, conforme o RGPD.</div></footer>`;
+
+const def = E.defaults(cfg);
+// Key includes a hash of the defaults, so editing a config's defaults resets saved slider values.
+const hash = [...JSON.stringify(def)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0).toString(36);
+const KEY = 'savings-' + cfg.id + '-' + String(P.name).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + hash;
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+for (const k in def) if (typeof st[k] !== 'number') st[k] = def[k];
+for (const k in st) if (!(k in def)) delete st[k];
+
+const fmtFact = (n, d) => n.toLocaleString('pt-PT', { maximumFractionDigits: d ?? 1 });
+const calc = () => {
+  const r = E.compute(cfg, st);
+  $('net').textContent = (r.net >= 0 ? '+' : '') + eur(r.net);
+  $('net').classList.toggle('neg', r.net < 0);
+  $('inV').textContent = eur(r.recovered); $('outV').textContent = eur(r.cost);
+  const m = Math.max(r.recovered, r.cost, 1);
+  $('inB').style.width = Math.max(0, r.recovered / m * 100) + '%';
+  $('outB').style.width = Math.max(0, r.cost / m * 100) + '%';
+  $('parts').innerHTML = r.parts.map(p => `<li><span>${fill(p.label)}</span><b>${eur(p.value)}</b></li>`).join('');
+  $('be').textContent = fmtFact(r.breakEven, F.breakEven.decimals);
+  $('pay').textContent = r.payback === null ? '–' : String(r.payback);
+  $('hrs').textContent = Math.round(r.hours) + ' h';
+  S.forEach(f => { if (f.id) $(f.id + 'V').textContent = fmtFact(st[f.id], 2) + (f.unit || ''); });
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+};
+S.forEach(f => { if (!f.id) return; const el = $(f.id); el.value = st[f.id]; el.addEventListener('input', () => { st[f.id] = +el.value; calc(); }); });
+$('reset').addEventListener('click', () => { S.forEach(f => { if (f.id) { st[f.id] = f.default; $(f.id).value = f.default; } }); calc(); });
+calc();
+})();
+</script>
+</body>
+</html>

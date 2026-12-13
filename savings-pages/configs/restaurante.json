@@ -1,0 +1,79 @@
+{
+  "id": "restaurante",
+  "sector": "Restaurante",
+  "address": "tu",
+  "weeksPerMonth": 4.33,
+  "prospect": { "name": "Restaurante Exemplo (fictício)", "owner": "Sérgio", "address": "Rua Fictícia, Porto", "software": "software de reservas" },
+  "brand": { "board": "#2A1F1A", "headline": "#F5D896", "accent": "#C97A4E", "accentOnLight": "#9A5530", "panelDark": "#352821", "groundDark": "#1C1411" },
+  "copy": {
+    "title": "{owner}, quanto te custa ficar como estás?",
+    "lead": "Mexe nos números com os valores reais do restaurante. À direita vês, por mês, o que o sistema te traz de volta e o que custa.",
+    "inLabel": "Volta para a caixa",
+    "outLabel": "Custo do sistema, menos o {software}"
+  },
+  "sliders": [
+    { "group": "Reservas que fogem" },
+    { "id": "requests", "label": "Pedidos de reserva por dia (telefone e WhatsApp)", "min": 0, "max": 60, "step": 1, "default": 8, "unit": "" },
+    { "id": "missed", "label": "Sem resposta a tempo", "hint": "Em pleno serviço, com a cozinha cheia, fora de horas", "min": 0, "max": 60, "step": 5, "default": 10, "unit": "%" },
+    { "id": "lost", "label": "Desses, quantos vão a outro lado", "min": 0, "max": 100, "step": 5, "default": 40, "unit": "%" },
+    { "group": "Mesas que não aparecem" },
+    { "id": "noshow", "label": "Reservas que faltam por semana", "min": 0, "max": 20, "step": 1, "default": 2, "unit": "" },
+    { "id": "saved", "label": "Faltas evitadas com confirmação no dia", "min": 0, "max": 80, "step": 5, "default": 35, "unit": "%" },
+    { "group": "Desperdício e contas" },
+    { "id": "waste", "label": "Desperdício de stock por mês", "min": 0, "max": 3000, "step": 50, "default": 600, "unit": " €" },
+    { "id": "cut", "label": "Desperdício evitado com contagem e alertas de stock", "min": 0, "max": 40, "step": 5, "default": 10, "unit": "%" },
+    { "id": "counts", "label": "Horas por semana a fechar caixa e contar stock", "min": 0, "max": 20, "step": 1, "default": 5, "unit": " h" },
+    { "group": "Valores" },
+    { "id": "covers", "label": "Pessoas por reserva, em média", "min": 1, "max": 8, "step": 0.5, "default": 2.5, "unit": "" },
+    { "id": "ticket", "label": "Gasto médio por pessoa", "min": 8, "max": 80, "step": 1, "default": 22, "unit": " €" },
+    { "id": "soft", "label": "O que pagas hoje pelo {software}, por mês", "min": 0, "max": 150, "step": 5, "default": 30, "unit": " €" }
+  ],
+  "components": [
+    { "label": "Reservas que deixam de fugir", "formula": "requests * 30 * missed / 100 * lost / 100 * covers * ticket" },
+    { "label": "Mesas que deixam de faltar", "formula": "noshow * W * saved / 100 * covers * ticket" },
+    { "label": "Desperdício evitado", "formula": "waste * cut / 100" }
+  ],
+  "currentCost": "soft",
+  "facts": {
+    "breakEven": { "formula": "cost / (covers * ticket) / W", "label": "mesas recuperadas por semana pagam o sistema", "decimals": 1 },
+    "hours": { "formula": "counts * W", "label": "por mês que deixas de passar a contar caixa e stock" },
+    "paybackLabel": "meses até pagar a montagem"
+  },
+  "prices": {
+    "setup": 1000,
+    "monthly": 100,
+    "setupNote": "montagem, inclui carta, mesas, horários e artigos de stock",
+    "monthlyNote": "sistema, assistente, alojamento e ajustes; o 1.º mês é grátis",
+    "terms": "Mês a mês, cancelas quando quiseres. Mensagens proativas pagam a tarifa da Meta."
+  },
+  "comparison": {
+    "title": "O que muda no dia a dia do restaurante",
+    "head": ["No dia a dia", "Hoje", "Com o teu sistema"],
+    "rows": [
+      ["Cliente quer reservar", "Liga em pleno serviço ou fica sem resposta", "Reserva na conversa de WhatsApp, a qualquer hora, com as mesas livres"],
+      ["Mesas que não aparecem", "Descobres quando a mesa fica vazia", "Confirmação no dia, mesa libertada a tempo"],
+      ["Fecho de caixa", "Contas à mão no fim da noite", "Resumo do dia pronto, diferenças assinaladas"],
+      ["Stock", "Contagem a olho, produto que se estraga", "Contagem guiada e alerta antes de faltar ou estragar"],
+      ["Clientes habituais", "Só os conheces de cara", "Lista dos habituais, com consentimento, para avisar de pratos do dia e eventos"]
+    ]
+  },
+  "steps": {
+    "title": "Como avançamos sem parar o serviço",
+    "items": [
+      { "title": "Montagem, 2 a 3 semanas", "text": "Configuro mesas, horários, carta e artigos de stock. Tu continuas a servir como sempre." },
+      { "title": "Piloto em paralelo", "text": "O que usas hoje fica ligado. O sistema novo prova-se com reservas reais, lado a lado." },
+      { "title": "Decides tu", "text": "Se gostares, passamos tudo. Se não, paras, sem fidelização." }
+    ]
+  },
+  "need": {
+    "title": "Para começar esta semana, preciso de",
+    "items": [
+      "A planta das mesas e os horários de serviço",
+      "Um número de telemóvel novo, só para o assistente",
+      "Os dados da empresa para a verificação na Meta (nome, NIF, morada)",
+      "A lista de artigos de stock que mais contam",
+      "Meia hora contigo para afinar como o assistente fala",
+      "O teu sim, e combinamos a data do piloto"
+    ]
+  }
+}

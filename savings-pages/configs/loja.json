@@ -1,0 +1,75 @@
+{
+  "id": "loja",
+  "sector": "Loja",
+  "address": "tu",
+  "weeksPerMonth": 4.33,
+  "prospect": { "name": "Loja Exemplo (fictícia)", "owner": "Inês", "address": "Rua Fictícia, Porto", "software": "software da loja" },
+  "brand": { "board": "#16283D", "headline": "#F5D896", "accent": "#E8B454", "accentOnLight": "#9C6A1C", "panelDark": "#1C3049", "groundDark": "#0B1A2E" },
+  "copy": {
+    "title": "{owner}, quanto te custa ficar como estás?",
+    "lead": "Mexe nos números com os valores reais da loja. À direita vês, por mês, o que o sistema te traz de volta e o que custa.",
+    "inLabel": "Volta para a caixa",
+    "outLabel": "Custo do sistema, menos o {software}"
+  },
+  "sliders": [
+    { "group": "Clientes habituais que deixaram de vir" },
+    { "id": "gone", "label": "Clientes sem comprar há mais de 3 meses", "min": 0, "max": 500, "step": 5, "default": 60, "unit": "" },
+    { "id": "back", "label": "Que voltam por mês com uma mensagem", "hint": "Novidades ou um convite, só a quem deu consentimento", "min": 0, "max": 30, "step": 1, "default": 8, "unit": "%" },
+    { "group": "Mensagens no Instagram" },
+    { "id": "msgs", "label": "Mensagens por dia a perguntar preço ou stock", "min": 0, "max": 40, "step": 1, "default": 8, "unit": "" },
+    { "id": "missed", "label": "Respondidas tarde ou nunca", "hint": "Com a loja cheia, fora de horas, ao domingo", "min": 0, "max": 60, "step": 5, "default": 15, "unit": "%" },
+    { "id": "lost", "label": "Desses, quantos acabam por não comprar", "min": 0, "max": 100, "step": 5, "default": 25, "unit": "%" },
+    { "id": "msgHours", "label": "Horas por semana a responder mensagens", "min": 0, "max": 15, "step": 1, "default": 4, "unit": " h" },
+    { "group": "Stock" },
+    { "id": "stockHours", "label": "Horas por semana a contar e acertar stock", "min": 0, "max": 15, "step": 1, "default": 3, "unit": " h" },
+    { "group": "Valores" },
+    { "id": "ticket", "label": "Compra média", "min": 5, "max": 150, "step": 1, "default": 35, "unit": " €" },
+    { "id": "soft", "label": "O que pagas hoje pelo {software}, por mês", "min": 0, "max": 100, "step": 5, "default": 0, "unit": " €" }
+  ],
+  "components": [
+    { "label": "Clientes que voltam", "formula": "gone * back / 100 * ticket" },
+    { "label": "Mensagens que viram venda", "formula": "msgs * 30 * missed / 100 * lost / 100 * ticket" }
+  ],
+  "currentCost": "soft",
+  "facts": {
+    "breakEven": { "formula": "cost / ticket / W", "label": "vendas recuperadas por semana pagam o sistema", "decimals": 1 },
+    "hours": { "formula": "(msgHours + stockHours) * W", "label": "por mês que deixas de passar em mensagens e contagens" },
+    "paybackLabel": "meses até pagar a montagem"
+  },
+  "prices": {
+    "setup": 1000,
+    "monthly": 100,
+    "setupNote": "montagem, inclui importação de produtos e clientes",
+    "monthlyNote": "sistema, assistente, alojamento e ajustes; o 1.º mês é grátis",
+    "terms": "Mês a mês, cancelas quando quiseres. Mensagens proativas pagam a tarifa da Meta."
+  },
+  "comparison": {
+    "title": "O que muda no dia a dia da loja",
+    "head": ["No dia a dia", "Hoje", "Com o teu sistema"],
+    "rows": [
+      ["Pergunta no Instagram: «ainda tem?»", "Fica à espera até teres um minuto", "Resposta logo, com o stock real e o preço"],
+      ["Clientes habituais", "Deixam de vir e ninguém repara", "Lista de quem não volta e mensagem com um toque, a quem deu consentimento"],
+      ["Contagem de stock", "Caderno, folha de cálculo, à noite", "Contagem guiada no telemóvel e alerta antes de esgotar"],
+      ["Vendas do dia", "Somas no fim do dia", "Resumo pronto, por produto e por canal"]
+    ]
+  },
+  "steps": {
+    "title": "Como avançamos sem parar a loja",
+    "items": [
+      { "title": "Montagem, 2 semanas", "text": "Importo produtos, preços e clientes, e ligo o Instagram e o WhatsApp. Tu continuas a vender como sempre." },
+      { "title": "Piloto em paralelo", "text": "O que usas hoje fica ligado. O sistema novo prova-se com clientes reais, lado a lado." },
+      { "title": "Decides tu", "text": "Se gostares, passamos tudo. Se não, paras, sem fidelização." }
+    ]
+  },
+  "need": {
+    "title": "Para começar esta semana, preciso de",
+    "items": [
+      "A lista de produtos com preços e stock atual",
+      "Acesso à conta de Instagram da loja",
+      "Os dados da empresa para a verificação na Meta (nome, NIF, morada)",
+      "A lista de clientes e os consentimentos já recolhidos",
+      "Meia hora contigo para afinar como o assistente fala",
+      "O teu sim, e combinamos a data do piloto"
+    ]
+  }
+}

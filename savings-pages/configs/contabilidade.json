@@ -1,0 +1,79 @@
+{
+  "id": "contabilidade",
+  "sector": "Contabilidade",
+  "address": "voce",
+  "weeksPerMonth": 4.33,
+  "prospect": { "name": "Gabinete de Contabilidade Exemplo (fictício)", "owner": "Dr. Paulo", "address": "Rua Fictícia, Porto", "software": "software de digitalização" },
+  "brand": { "board": "#0B1A2E", "headline": "#F5D896", "accent": "#E8B454", "accentOnLight": "#9C6A1C", "panelDark": "#16283D", "groundDark": "#08121F" },
+  "copy": {
+    "title": "{owner}, quantas horas por mês lhe custa a papelada?",
+    "lead": "Ajuste os números com os valores reais do gabinete. À direita vê, por mês, quanto vale o tempo que a Automação Administrativa liberta e quanto custa.",
+    "inLabel": "Valor do tempo libertado",
+    "outLabel": "Custo da automação, menos o {software}",
+    "netLabel": "Saldo por mês, depois de pagar a automação"
+  },
+  "sliders": [
+    { "group": "Faturas lançadas à mão" },
+    { "id": "invoices", "label": "Faturas e recibos lançados por mês", "min": 0, "max": 5000, "step": 50, "default": 600, "unit": "" },
+    { "id": "minutes", "label": "Minutos por documento, a ler e escrever", "min": 0.5, "max": 5, "step": 0.5, "default": 2, "unit": " min" },
+    { "id": "auto", "label": "Documentos lidos sem intervenção", "hint": "O resto fica numa fila para rever, nunca é lançado às cegas", "min": 0, "max": 90, "step": 5, "default": 70, "unit": "%" },
+    { "group": "Documentos em falta" },
+    { "id": "chase", "label": "Horas por mês a pedir documentos aos clientes", "min": 0, "max": 60, "step": 1, "default": 12, "unit": " h" },
+    { "id": "chaseCut", "label": "Tempo poupado com lembretes automáticos", "min": 0, "max": 80, "step": 5, "default": 50, "unit": "%" },
+    { "group": "Erros corrigidos" },
+    { "id": "errors", "label": "Erros de lançamento corrigidos por mês", "min": 0, "max": 60, "step": 1, "default": 10, "unit": "" },
+    { "id": "errMin", "label": "Minutos para encontrar e corrigir cada um", "min": 5, "max": 120, "step": 5, "default": 30, "unit": " min" },
+    { "id": "errCut", "label": "Erros evitados com validação à entrada (NIF, totais, IVA)", "min": 0, "max": 80, "step": 5, "default": 50, "unit": "%" },
+    { "group": "Valores" },
+    { "id": "rate", "label": "Custo de uma hora de trabalho no gabinete", "min": 10, "max": 60, "step": 1, "default": 20, "unit": " €" },
+    { "id": "soft", "label": "O que paga hoje pelo {software}, por mês", "min": 0, "max": 300, "step": 5, "default": 0, "unit": " €" }
+  ],
+  "components": [
+    { "label": "Faturas que deixam de ser escritas", "formula": "invoices * minutes / 60 * auto / 100 * rate" },
+    { "label": "Menos tempo a pedir documentos", "formula": "chase * chaseCut / 100 * rate" },
+    { "label": "Erros que deixam de acontecer", "formula": "errors * errMin / 60 * errCut / 100 * rate" }
+  ],
+  "currentCost": "soft",
+  "facts": {
+    "breakEven": { "formula": "cost / rate / W", "label": "horas libertadas por semana pagam a automação", "decimals": 1 },
+    "hours": { "formula": "invoices * minutes / 60 * auto / 100 + chase * chaseCut / 100 + errors * errMin / 60 * errCut / 100", "label": "por mês que a equipa deixa de passar em trabalho repetitivo" },
+    "paybackLabel": "meses até pagar a montagem"
+  },
+  "prices": {
+    "setup": 1000,
+    "monthly": 100,
+    "setupNote": "montagem da Automação Administrativa, inclui ligação ao seu software de contabilidade",
+    "monthlyNote": "leitura de documentos, lembretes, alojamento na UE e ajustes",
+    "terms": "Mês a mês, cancela quando quiser. Volumes muito acima do exemplo podem ter custo de processamento extra."
+  },
+  "comparison": {
+    "title": "O que muda no dia a dia do gabinete",
+    "head": ["No dia a dia", "Hoje", "Com a Automação Administrativa"],
+    "rows": [
+      ["Chegam faturas de clientes", "Alguém escreve fatura a fatura", "Lidas automaticamente, revistas por si antes de lançar"],
+      ["Documentos em falta", "E-mails e telefonemas um a um", "Lembrete automático a cada cliente com a lista do que falta"],
+      ["Erros de digitação", "Descobertos no fecho", "NIF, totais e IVA validados à entrada"],
+      ["Prazos por cliente", "Na cabeça ou numa folha", "Painel com o que falta e para quando"],
+      ["Dados dos clientes", "Em e-mails e pastas partilhadas", "Num só lugar, guardados na UE, conforme o RGPD"]
+    ]
+  },
+  "steps": {
+    "title": "Como avançamos sem arriscar o fecho do mês",
+    "items": [
+      { "title": "Montagem, 2 a 3 semanas", "text": "Ligo a leitura de documentos ao seu fluxo e configuro os clientes do piloto. O gabinete trabalha como sempre." },
+      { "title": "Piloto com 5 clientes", "text": "Um mês com clientes reais, comparando com o lançamento manual, lado a lado." },
+      { "title": "Decide você", "text": "Se gostar, alargamos a todos os clientes. Se não, para, sem fidelização." }
+    ]
+  },
+  "need": {
+    "title": "Para começar esta semana, preciso de",
+    "items": [
+      "Uma amostra de 50 documentos reais, anonimizados se preferir",
+      "O nome do software de contabilidade que usa e o formato de importação",
+      "Cinco clientes para o piloto",
+      "O endereço de e-mail onde chegam os documentos",
+      "Meia hora consigo para ver as regras de lançamento",
+      "O seu sim, e combinamos a data do piloto"
+    ]
+  }
+}
