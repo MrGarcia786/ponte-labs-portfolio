@@ -1,6 +1,6 @@
 # Ponte Labs — portfolio
 
-Two small, production-minded tools I built for small businesses in Portugal, as part of [Ponte Labs](https://github.com/) (a one-person AI automation studio in Porto). Both are static front ends with no build step; one uses Supabase for storage.
+Two small, production-minded tools I built for small businesses in Portugal, as part of [Ponte Labs](https://github.com/MrGarcia786) (a one-person AI automation studio in Porto). Both are static front ends with no build step; one uses Supabase for storage.
 
 Built with [Claude Code](https://claude.com/claude-code). I wrote the specs, set the rules (GDPR, PT-PT copy, no invented numbers) and reviewed the result; the code was generated and tested with it.
 
