@@ -30,7 +30,7 @@ cd savings-pages && python -m http.server 8081
 
 Tests: `node diagnostico-ia/tests/scoring.test.mjs` and `node savings-pages/test.js`.
 
-Live demos: _add links here after deploying (Netlify / Cloudflare Pages)._
+Live demos: <https://mrgarcia786.github.io/ponte-labs-portfolio/> (Diagnóstico IA and the five sector savings pages, all with fictional data).
 
 ## License
 
